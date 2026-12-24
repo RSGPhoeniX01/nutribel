@@ -1,0 +1,23 @@
+{
+  "name": "label-decoder-mvp",
+  "version": "1.0.0",
+  "description": "Bilingual (English/Hindi) Indian packaged food nutrition label decoder PWA for Android & Windows",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/engine.test.js",
+    "evaluate": "node scripts/evaluate.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@google/genai": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

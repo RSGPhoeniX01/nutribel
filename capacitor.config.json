@@ -1,0 +1,8 @@
+{
+  "appId": "in.labeldecoder.app",
+  "appName": "Label Decoder",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  }
+}

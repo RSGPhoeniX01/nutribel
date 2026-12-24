@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Privacy Policy — Label Decoder</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-row" href="/" style="color:inherit;text-decoration:none;">
+        <img src="/icons/icon.svg" alt="" />
+        <span class="brand-title">Label Decoder</span>
+      </a>
+      <a class="btn btn-sm btn-secondary" href="/">Back to app</a>
+    </div>
+  </header>
+  <main class="container">
+    <article class="card">
+      <h1>Privacy Policy</h1>
+      <p class="muted">Draft for review · Last updated: 23 December 2026</p>
+      <p class="alert alert-warn">This is a draft, not legal advice. Review every <strong>[LAWYER CHECK]</strong> item and replace the operator/contact details before public launch.</p>
+
+      <h2>1. Who operates this service</h2>
+      <p>Label Decoder is an informational tool for reading packaged-food labels. The service operator’s legal name and privacy contact must be published here before launch: <strong>[Operator legal name and contact details] [LAWYER CHECK]</strong>.</p>
+
+      <h2>2. Information processed</h2>
+      <ul>
+        <li><strong>Label photos:</strong> If you choose AI scanning, your browser resizes the selected image and sends it to this service. The server processes the request in memory and forwards the image to the Google Gemini API to extract label text and values. The app does not intentionally write uploaded photos to its own database, disk, or backups.</li>
+        <li><strong>AI results:</strong> Extracted label details are returned to your browser for review. They are not saved to an account or app database. Information you enter manually is used in your browser to calculate the displayed guidance.</li>
+        <li><strong>Anonymous usage counts:</strong> The app may count only these events: scan started, scan succeeded, verdict viewed, and brand check viewed. The event request contains only the event name. Counts are held in server memory and reset when the server restarts; the analytics code does not attach an IP address, account, device identifier, label data, or photo.</li>
+        <li><strong>Abuse prevention:</strong> The scan rate limiter temporarily keeps a client network address and request timestamps in server memory to apply a per-address limit. This is separate from analytics and is not written to an app database by this code. Hosting providers or network services may independently process connection metadata under their own policies.</li>
+        <li><strong>Medical information:</strong> The app does not ask you to disclose a diagnosis or medical condition and does not create or retain a medical-condition profile. Please do not include medical records or personal health details in photos.</li>
+      </ul>
+
+      <h2>3. Google Gemini and other providers</h2>
+      <p>AI scanning sends the selected label photo to Google’s Gemini API. Google processes that request under the terms and privacy documentation applicable to the API and your deployment configuration. This app’s own no-storage design cannot promise how a third-party provider handles or retains its request data. Review Google’s current terms, data-processing commitments, regions, and retention settings before enabling public scans. <strong>[LAWYER CHECK]</strong></p>
+
+      <h2>4. Storage, cookies, and security</h2>
+      <p>The service is designed not to retain uploaded images or AI results in its own persistent storage. Photos may remain temporarily in browser memory while you use the page. The service worker caches app files, not API requests or scan photos. No advertising or cross-site tracking cookies are intentionally used. Internet transmission and third-party processing carry risks; no online service can promise absolute security. <strong>[LAWYER CHECK]</strong></p>
+
+      <h2>5. Purpose and legal basis</h2>
+      <p>Information is processed to provide label extraction, operate the service, prevent abuse, and understand aggregate feature usage. The appropriate notices, consent flow, lawful basis, retention language, and obligations under Indian privacy and data-protection law depend on the operator and deployment. <strong>[LAWYER CHECK]</strong></p>
+
+      <h2>6. Your choices and requests</h2>
+      <p>You can use manual entry without uploading a photo. You can decline AI scanning and close the page. For privacy questions or requests, contact <strong>[add a monitored privacy email or address] [LAWYER CHECK]</strong>. Before launch, the operator should establish a process and timelines for handling applicable access, correction, erasure, grievance, and consent-withdrawal requests. <strong>[LAWYER CHECK]</strong></p>
+
+      <h2>7. Children and changes</h2>
+      <p>This service is not designed to collect children’s personal information. The operator should set an age approach and any required parental-consent process before launch. <strong>[LAWYER CHECK]</strong> The policy may be updated when the service or its providers change; the effective date will be revised when that happens.</p>
+
+      <p><a class="btn btn-secondary" href="/">Return to Label Decoder</a></p>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.env
+.env.*
+node_modules/
+test-photos/
+**/test-photos/
+ground_truth.csv
+results.csv

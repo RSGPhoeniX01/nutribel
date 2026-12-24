@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Label Decoder — Nutrition &amp; FSSAI Check</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <img src="/icons/icon.svg" alt="Label Decoder icon" />
+        <h1 class="brand-title" data-i18n="title">Nutrition label decoder</h1>
+      </div>
+      <div class="top-actions">
+        <button id="installBtn" class="btn btn-sm btn-secondary hidden" data-i18n="btn_install_app">Install App</button>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" id="langEn" class="active">EN</button>
+          <button type="button" id="langHi">हिन्दी</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper no-print" aria-label="Steps">
+    <button type="button" class="step-pill active" id="navStep1" data-step="1" data-i18n="step_upload">1. Upload</button>
+    <button type="button" class="step-pill" id="navStep2" data-step="2" data-i18n="step_review">2. Review</button>
+    <button type="button" class="step-pill" id="navStep3" data-step="3" data-i18n="step_verdict">3. Verdict</button>
+  </nav>
+
+  <main class="container">
+    <section id="screenUpload">
+      <div class="card">
+        <h2 data-i18n="upload_title">Scan a food packet</h2>
+        <p class="muted" data-i18n="upload_hint">Add up to 4 clear photos: nutrition table, ingredients, front of pack, and barcode. Resized on your phone before upload.</p>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+        <input type="file" id="galleryInput" accept="image/*" multiple class="hidden" />
+        <div class="btn-row">
+          <button type="button" id="cameraBtn" class="btn btn-primary" data-i18n="btn_camera">Take Photo</button>
+          <button type="button" id="galleryBtn" class="btn btn-secondary" data-i18n="btn_gallery">Choose Photos</button>
+        </div>
+        <div id="photoGrid" class="photo-grid"></div>
+        <div id="uploadError" class="alert alert-err hidden" style="margin-top:12px;"></div>
+        <div class="btn-row" style="margin-top:16px;">
+          <button type="button" id="extractBtn" class="btn btn-primary" disabled data-i18n="btn_extract">Read Label with AI</button>
+          <button type="button" id="manualBtn" class="btn btn-secondary" data-i18n="btn_manual">Skip photos &amp; enter manually</button>
+        </div>
+        <p class="muted small" style="margin-top:12px;" data-i18n="privacy_note">Photos are processed in memory and never stored by default.</p>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="tryEx">Try an example</h3>
+        <p class="muted small" data-i18n="exNote">Example values, not a real product.</p>
+        <div class="chip-row">
+          <button type="button" class="chip" data-example="biscuit" data-i18n="ex_biscuit">Cream biscuit</button>
+          <button type="button" class="chip" data-example="noodles" data-i18n="ex_noodles">Instant noodles</button>
+          <button type="button" class="chip" data-example="drink" data-i18n="ex_drink">Fruit drink</button>
+          <button type="button" class="chip" data-example="chana" data-i18n="ex_chana">Roasted chana</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenReview" class="hidden">
+      <div class="card">
+        <h2 data-i18n="review_title">Check &amp; correct extracted values</h2>
+        <p class="muted" data-i18n="review_hint">Fields highlighted in yellow were blank or had low confidence (&lt; 70%). Confirm numbers before viewing the verdict.</p>
+        <div id="qualityNotesBox" class="alert alert-warn hidden"></div>
+        <div id="saltHintBox" class="alert alert-info hidden"></div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field"><label for="f_product_name" data-i18n="product_name">Product name</label><input id="f_product_name" type="text" placeholder="e.g. Cream Biscuit" /></div>
+          <div class="field"><label for="f_brand" data-i18n="brand_name">Brand</label><input id="f_brand" type="text" placeholder="e.g. Example Foods" /></div>
+          <div class="field">
+            <label for="f_kind" data-i18n="kindLabel">Type of product</label>
+            <select id="f_kind"><option value="solid" data-i18n="kind_solid">Solid food</option><option value="drink" data-i18n="kind_drink">Drink</option></select>
+          </div>
+          <div class="field">
+            <label for="f_basis" data-i18n="basis_label">Detected table basis</label>
+            <select id="f_basis">
+              <option value="per_100g" data-i18n="basis_per_100g">Per 100 g</option>
+              <option value="per_100ml" data-i18n="basis_per_100ml">Per 100 ml</option>
+              <option value="per_serve" data-i18n="basis_per_serve">Per serve only</option>
+              <option value="both" data-i18n="basis_both">Both (using per 100)</option>
+              <option value="unknown" data-i18n="basis_unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="field"><label for="f_serving"><span data-i18n="serving">Serving size</span> <span class="muted small">(g / ml)</span></label><input id="f_serving" type="number" step="0.1" min="0" placeholder="e.g. 30" /></div>
+        </div>
+
+        <div id="convertServeWrap" class="hidden" style="margin-top:8px;">
+          <button type="button" id="convertServeBtn" class="btn btn-sm btn-secondary" data-i18n="convert_serve_btn">Convert per-serve to per 100 using serving size</button>
+        </div>
+        <h3 style="margin-top:18px;" id="nutritionHeading" data-i18n="tableTitle">Nutrition information</h3>
+        <div class="grid-2" id="nutritionFields">
+          <div class="field" data-key="energy_kcal"><label for="f_energy"><span data-i18n="n_energy">Energy</span> (kcal)</label><input id="f_energy" type="number" step="0.1" min="0" /></div>
+          <div class="field" data-key="total_sugars_g"><label for="f_sugars"><span data-i18n="n_sugars">Total sugars</span> (g)</label><input id="f_sugars" type="number" step="0.1" min="0" /></div>
+          <div class="field" data-key="added_sugars_g"><label for="f_added"><span data-i18n="n_added">Added sugars</span> (g)</label><input id="f_added" type="number" step="0.1" min="0" /></div>
+          <div class="field" data-key="total_fat_g"><label for="f_fat"><span data-i18n="n_fat">Total fat</span> (g)</label><input id="f_fat" type="number" step="0.1" min="0" /></div>
+          <div class="field" data-key="saturated_fat_g"><label for="f_sat"><span data-i18n="n_sat">Saturated fat</span> (g)</label><input id="f_sat" type="number" step="0.1" min="0" /></div>
+          <div class="field" data-key="trans_fat_g"><label for="f_trans"><span data-i18n="n_trans">Trans fat</span> (g)</label><input id="f_trans" type="number" step="0.01" min="0" /></div>
+          <div class="field" data-key="sodium_mg"><label for="f_sodium"><span data-i18n="n_sodium">Sodium</span> (mg)</label><input id="f_sodium" type="number" step="1" min="0" /></div>
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="f_ingredients" data-i18n="ingLabel">Ingredients</label>
+          <span class="muted small" data-i18n="ingHint">Copy or verify the list from the packet. The order matters.</span>
+          <textarea id="f_ingredients" placeholder="e.g. Refined wheat flour, sugar, palm oil, salt"></textarea>
+        </div>
+        <div style="margin-top:14px;">
+          <strong data-i18n="claimsLabel">Claims on the front of the pack</strong>
+          <div class="muted small" data-i18n="claimsHint">Tick what is printed. Each one is checked against your numbers.</div>
+          <div id="claimsGrid" class="claims-grid"></div>
+        </div>
+
+        <details style="margin-top:16px;">
+          <summary style="cursor:pointer;font-weight:600;">Brand Compliance Metadata (FSSAI Licence, Veg Mark, Date, Allergens)</summary>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field"><label for="f_fssai">FSSAI Licence Number</label><input id="f_fssai" type="text" placeholder="14-digit FSSAI Lic. No." /></div>
+            <div class="field"><label for="f_veg_mark">Veg / Non-Veg Mark</label><select id="f_veg_mark"><option value="">Cannot tell</option><option value="veg">Veg</option><option value="non_veg">Non-Veg</option></select></div>
+            <div class="field"><label for="f_net_qty">Net Quantity</label><input id="f_net_qty" type="text" placeholder="e.g. 100 g" /></div>
+            <div class="field"><label for="f_date_marking">Date Marking (Mfg / Best Before)</label><input id="f_date_marking" type="text" placeholder="e.g. Best before 9 months" /></div>
+            <div class="field"><label for="f_allergen">Allergen Statement</label><input id="f_allergen" type="text" placeholder="e.g. Contains wheat, milk" /></div>
+            <div class="field"><label for="f_mfr_addr">Manufacturer Address Present?</label><select id="f_mfr_addr"><option value="">Cannot tell</option><option value="true">Present</option><option value="false">Missing</option></select></div>
+          </div>
+        </details>
+
+        <div class="btn-row" style="margin-top:18px;">
+          <button type="button" id="seeVerdictBtn" class="btn btn-primary" data-i18n="btn_see_verdict">Confirm &amp; See Verdict</button>
+          <button type="button" id="backToUploadBtn" class="btn btn-secondary" data-i18n="btn_back_upload">Scan Another Pack</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenVerdict" class="hidden">
+      <div class="tabs no-print">
+        <button type="button" id="tabConsumer" class="tab-btn active" data-i18n="tab_consumer">Consumer Verdict</button>
+        <button type="button" id="tabBrand" class="tab-btn" data-i18n="tab_brand">Brand Label Check (Draft)</button>
+      </div>
+      <div id="consumerView">
+        <div id="verdictBanner" class="verdict-banner"></div>
+        <div class="card"><h3 id="trafficHeading">Level</h3><div id="trafficList"></div></div>
+        <div class="card" id="servingCard"></div>
+        <div class="card" id="ingredientsCard"></div>
+        <div class="card" id="claimsCard"></div>
+        <div class="btn-row no-print">
+          <button type="button" id="shareImgBtn" class="btn btn-primary" data-i18n="btn_share_img">Share Result as Image</button>
+          <button type="button" id="editValuesBtn" class="btn btn-secondary" data-i18n="btn_edit_values">Edit Values</button>
+          <button type="button" id="scanAnotherBtn" class="btn btn-secondary" data-i18n="btn_back_upload">Scan Another Pack</button>
+        </div>
+      </div>
+      <div id="brandView" class="hidden">
+        <div id="brandReportArea"></div>
+        <div class="btn-row no-print">
+          <button type="button" id="printBrandBtn" class="btn btn-primary" data-i18n="btn_print_report">Print / Save PDF Report</button>
+          <button type="button" id="editValuesBtn2" class="btn btn-secondary" data-i18n="btn_edit_values">Edit Values</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i18n="foot_thr"></p>
+    <p data-i18n="foot_disc"></p>
+    <p data-i18n="foot_src"></p>
+    <p><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Use</a></p>
+  </footer>
+
+  <script src="/shared/label-strings.js"></script>
+  <script src="/shared/label-engine.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

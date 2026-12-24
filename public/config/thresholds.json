@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "version": "2026.12-draft",
+    "traffic_light_source": "UK Food Standards Agency front-of-pack guidance (reference only, not an FSSAI standard)",
+    "fop_warning_note": "Draft placeholder cut-offs until FSSAI publishes final mandatory red-hexagon thresholds"
+  },
+  "traffic_lights": {
+    "solid": {
+      "sugar": [5, 22.5],
+      "sat": [1.5, 5],
+      "fat": [3, 17.5],
+      "sodium": [120, 600],
+      "trans": [0, 2]
+    },
+    "drink": {
+      "sugar": [2.5, 11.25],
+      "sat": [0.75, 2.5],
+      "fat": [1.5, 8.75],
+      "sodium": [120, 600],
+      "trans": [0, 2]
+    }
+  },
+  "daily_limits": {
+    "sugar_g": 50,
+    "sat_g": 22,
+    "sodium_mg": 2000,
+    "energy_kcal": 2000
+  },
+  "claims": {
+    "sugar_free_max_g": 0.5,
+    "low_fat_solid_max_g": 3,
+    "low_fat_drink_max_g": 1.5,
+    "no_added_sugar_warn_total_g": 5
+  },
+  "fop_warning": {
+    "is_draft": true,
+    "solid": {
+      "total_sugars_g": 10,
+      "saturated_fat_g": 4,
+      "salt_g": 1.5
+    },
+    "drink": {
+      "total_sugars_g": 5,
+      "saturated_fat_g": 2,
+      "salt_g": 0.75
+    }
+  }
+}
