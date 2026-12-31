@@ -1,0 +1,962 @@
+{
+  "meta": {
+    "name": "FSSAI label compliance rules (starter set)",
+    "as_of": "2026-12-31",
+    "sources": [
+      "FSS (Labelling and Display) Regulations, 2020, FSSAI consolidated Version IX (04.12.2026): https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf",
+      "FSS (Advertising and Claims) Regulations, 2018, FSSAI compendium (14.12.2022): https://mail.fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_14_12_2022.pdf",
+      "FSS (Food Products Standards and Food Additives) Regulations, 2011, Chapter 2.9 Salt, Spices, Condiments: https://www.fssai.gov.in/upload/uploadfiles/files/Chapter%202_9_Salt_Spices_Condiments%20and%20related%20products.pdf",
+      "Net quantity, retail sale price and consumer care details follow the Legal Metrology Act 2009 and its rules (Labelling and Display reg 5(8)). This file only checks that they are present."
+    ],
+    "disclaimer": "Draft checks only. This is not an official FSSAI compliance determination. Have a qualified food regulatory professional review every rule before commercial use.",
+    "upcoming": [
+      {
+        "from": "2027-07-01",
+        "text": "FSS (Labelling and Display) First Amendment Regulations, 2026 start on 1 July 2027: the single-ingredient nutrition exemption is reworded to raw agricultural minimally processed products, reg 8(1A) may exempt packs under 30 cm2 from manufacture and use-by dates, reg 8(1B) exempts notified logos on packs up to 100 cm2, and infant nutrition products may omit %RDA and number of servings."
+      },
+      {
+        "from": "2028-07-01",
+        "text": "Milk and milk products logo (Schedule I(3)) applies from 1 July 2028."
+      }
+    ]
+  },
+  "colours": {
+    "present": "green",
+    "missing": "blue",
+    "violation": "red",
+    "unclear": "amber",
+    "manual": "grey",
+    "na": "grey"
+  },
+  "small_pack": {
+    "exempt_100_cm2": [
+      "ingredients",
+      "batch",
+      "nutrition",
+      "additives",
+      "fssai_licence",
+      "fssai_logo",
+      "importer",
+      "instructions"
+    ],
+    "ref_100": "Reg 8(1): packs with surface area up to 100 cm2. These details must then appear on the multi-unit package.",
+    "exempt_30_cm2_dates": {
+      "items": [
+        "date_mfg",
+        "date_expiry"
+      ],
+      "effective_from": "2027-07-01",
+      "ref": "Reg 8(1A) as amended, effective 1 July 2027 (shown by FSSAI as an amendment; confirm the date with a regulatory professional)."
+    }
+  },
+  "nutrition_required": [
+    {
+      "key": "energy_kcal",
+      "label": "Energy (kcal)"
+    },
+    {
+      "key": "protein_g",
+      "label": "Protein (g)"
+    },
+    {
+      "key": "carbohydrate_g",
+      "label": "Carbohydrate (g)"
+    },
+    {
+      "key": "total_sugars_g",
+      "label": "Total sugars (g)"
+    },
+    {
+      "key": "added_sugars_g",
+      "label": "Added sugars (g)"
+    },
+    {
+      "key": "total_fat_g",
+      "label": "Total fat (g)"
+    },
+    {
+      "key": "saturated_fat_g",
+      "label": "Saturated fat (g)"
+    },
+    {
+      "key": "trans_fat_g",
+      "label": "Trans fat (g)"
+    },
+    {
+      "key": "sodium_mg",
+      "label": "Sodium (mg)"
+    }
+  ],
+  "veg_symbol": {
+    "veg": {
+      "shape": "circle",
+      "colour": "green"
+    },
+    "non_veg": {
+      "shape": "triangle",
+      "colour": "brown"
+    }
+  },
+  "non_veg_words": [
+    "chicken",
+    "mutton",
+    "lamb",
+    "beef",
+    "pork",
+    "bacon",
+    "ham",
+    "meat",
+    "fish",
+    "prawn",
+    "shrimp",
+    "crab",
+    "squid",
+    "gelatin",
+    "gelatine",
+    "lard",
+    "tallow",
+    "anchovy",
+    "carmine",
+    "cochineal",
+    "ins 120",
+    "ins120"
+  ],
+  "additive_class_words": [
+    "colour",
+    "color",
+    "preservative",
+    "antioxidant",
+    "emulsifier",
+    "stabilizer",
+    "stabiliser",
+    "acidity regulator",
+    "flavour enhancer",
+    "flavor enhancer",
+    "anticaking",
+    "anti-caking",
+    "sweetener",
+    "thickener",
+    "raising agent",
+    "humectant"
+  ],
+  "allergen_groups": [
+    {
+      "id": "gluten",
+      "label": "cereals containing gluten (wheat, rye, barley, oats)",
+      "words": [
+        "wheat",
+        "atta",
+        "maida",
+        "semolina",
+        "suji",
+        "rava",
+        "durum",
+        "barley",
+        "rye",
+        "\\boats?\\b",
+        "spelt",
+        "\\bmalt\\b",
+        "malt extract"
+      ],
+      "note": "Reg 5(14) lists some exceptions for gluten cereals, so confirm before treating this as final.",
+      "strip": [
+        "buckwheat"
+      ]
+    },
+    {
+      "id": "crustaceans",
+      "label": "crustaceans",
+      "words": [
+        "prawn",
+        "shrimp",
+        "crab",
+        "lobster",
+        "crayfish"
+      ]
+    },
+    {
+      "id": "milk",
+      "label": "milk and milk products",
+      "words": [
+        "\\bmilk\\b",
+        "butter",
+        "ghee",
+        "cream",
+        "cheese",
+        "curd",
+        "yogurt",
+        "yoghurt",
+        "paneer",
+        "whey",
+        "casein",
+        "lactose",
+        "milk solids"
+      ],
+      "strip": [
+        "cocoa butter",
+        "shea butter",
+        "mango butter",
+        "coconut milk",
+        "coconut cream",
+        "peanut butter",
+        "almond milk",
+        "soy milk",
+        "soya milk",
+        "cream of tartar"
+      ]
+    },
+    {
+      "id": "egg",
+      "label": "eggs and egg products",
+      "words": [
+        "\\beggs?\\b",
+        "albumen",
+        "mayonnaise"
+      ]
+    },
+    {
+      "id": "fish",
+      "label": "fish and fish products",
+      "words": [
+        "\\bfish\\b",
+        "anchovy",
+        "tuna",
+        "salmon"
+      ]
+    },
+    {
+      "id": "nuts",
+      "label": "peanuts and tree nuts",
+      "words": [
+        "peanut",
+        "groundnut",
+        "almond",
+        "cashew",
+        "walnut",
+        "pistachio",
+        "hazelnut",
+        "pecan",
+        "macadamia",
+        "brazil nut"
+      ]
+    },
+    {
+      "id": "soy",
+      "label": "soybeans and their products",
+      "words": [
+        "\\bsoy\\b",
+        "soya",
+        "soybean",
+        "soyabean",
+        "tofu",
+        "soy lecithin",
+        "soya lecithin"
+      ]
+    },
+    {
+      "id": "sulphite",
+      "label": "sulphite at 10 mg/kg or more",
+      "words": [
+        "sulphite",
+        "sulfite",
+        "sulphur dioxide",
+        "sulfur dioxide",
+        "\\bins ?22[0-8]\\b"
+      ],
+      "conditional": true,
+      "note": "Only counts at 10 mg/kg or more, so this is a prompt to check."
+    }
+  ],
+  "schedule_ii_triggers": [
+    {
+      "id": "caffeine",
+      "trigger": "\\bcaffeine\\b",
+      "need_re": [
+        "contains caffeine"
+      ],
+      "text": "CONTAINS CAFFEINE",
+      "ref": "Reg 7(1), Sch II 1(1)"
+    },
+    {
+      "id": "msg",
+      "trigger": "monosodium glutamate|\\bmsg\\b|\\bins ?621\\b",
+      "need_re": [
+        "contains added monosodium glutamate",
+        "not recommended for infants below"
+      ],
+      "text": "contains added MONOSODIUM GLUTAMATE, NOT RECOMMENDED FOR INFANTS BELOW 12 MONTHS AND PREGNANT WOMEN",
+      "ref": "Reg 7(1), Sch II 1(4)"
+    },
+    {
+      "id": "sweetener",
+      "trigger": "aspartame|acesulfame|sucralose|saccharin|neotame|steviol|stevia|\\bins ?(950|951|954|955|960|961)\\b",
+      "need_re": [
+        "contains?[^.]{0,80}(aspartame|acesulfame|sucralose|saccharin|neotame|steviol|stevia|sweetener)"
+      ],
+      "text": "Contains (name of the sweetener), plus any conditional 'not recommended' statement that applies",
+      "ref": "Reg 7(1), Sch II 1(4)"
+    },
+    {
+      "id": "annatto",
+      "trigger": "annatto|\\bins ?160 ?b\\b",
+      "need_re": [
+        "contains annatto colour"
+      ],
+      "text": "Contains Annatto colour",
+      "ref": "Reg 7(1), Sch II 2.1(3) (vegetable oils)",
+      "only_categories": [
+        "edible_oil"
+      ]
+    }
+  ],
+  "categories": {
+    "generic": {
+      "label": "Other packaged food",
+      "notes": "Universal rules only. Pick a closer category if one fits."
+    },
+    "single_spice": {
+      "label": "Single spice or herb (whole or powder, one ingredient)",
+      "single_ingredient": true,
+      "ni_exempt": true,
+      "raw_agri_allergen_exempt": true,
+      "notes": "Reg 5(2): no ingredient list for single-ingredient foods. Reg 5(3)(c): herbs and spices are exempt from nutrition information.",
+      "extra_checks": []
+    },
+    "spice_mix": {
+      "label": "Mixed masala, curry powder or spice blend",
+      "ni_exempt": true,
+      "notes": "Reg 5(3)(c): herbs, spices or mixtures and curry powder are exempt from nutrition information, except sprinkler masala. Standard 2.9.20 applies to mixed masala.",
+      "extra_checks": [
+        "spice_content",
+        "salt_over_5"
+      ]
+    },
+    "sprinkler_masala": {
+      "label": "Sprinkler masala (for example chaat masala sprinkler)",
+      "notes": "Sprinkler masala is the stated exception to the spice nutrition exemption in reg 5(3)(c), so nutrition information is required.",
+      "extra_checks": [
+        "spice_content",
+        "salt_over_5"
+      ]
+    },
+    "chilli_powder": {
+      "label": "Chilli powder",
+      "single_ingredient": false,
+      "ni_exempt": true,
+      "notes": "Standard 2.9.3(2): up to 2.0% edible vegetable oil is allowed under a label declaration of the amount and nature of oil.",
+      "extra_checks": [
+        "chilli_oil"
+      ]
+    },
+    "pepper": {
+      "label": "Black, white or green pepper",
+      "single_ingredient": true,
+      "ni_exempt": true,
+      "raw_agri_allergen_exempt": true,
+      "notes": "Standard 2.9.15(4): the name must be Black Pepper, White Pepper or Green Pepper and the form must appear on the label.",
+      "extra_checks": [
+        "pepper_name"
+      ]
+    },
+    "salt": {
+      "label": "Salt",
+      "single_ingredient": true,
+      "ni_exempt": true,
+      "raw_agri_allergen_exempt": true,
+      "notes": "Reg 5(3)(c): salt and salt substitutes are exempt from nutrition information. Salt for iodisation or industrial use carries its own declaration in Sch II.",
+      "extra_checks": []
+    },
+    "edible_oil": {
+      "label": "Edible oil or fat",
+      "single_ingredient": false,
+      "notes": "Sch II 1(5): refined oils are named 'Refined (name of the oil) Oil'. Annatto colour and multi-source oil have their own declarations.",
+      "extra_checks": []
+    },
+    "snack_bakery": {
+      "label": "Snacks, biscuits, bakery, namkeen, noodles",
+      "notes": "Universal rules apply. Allergen and additive checks matter most here.",
+      "extra_checks": []
+    },
+    "beverage": {
+      "label": "Beverages (not water)",
+      "physical_form": "liquid",
+      "notes": "Caffeine and sweetener declarations in Sch II can apply.",
+      "extra_checks": []
+    },
+    "packaged_water": {
+      "label": "Packaged drinking or mineral water",
+      "physical_form": "liquid",
+      "ni_exempt": true,
+      "veg_exempt": true,
+      "single_ingredient": true,
+      "raw_agri_allergen_exempt": true,
+      "required_statements": [
+        {
+          "id": "crush",
+          "need_re": [
+            "crush the bottle"
+          ],
+          "text": "CRUSH THE BOTTLE AFTER USE (single-use plastic bottles)",
+          "ref": "Reg 7(1), Sch II 1(6)"
+        }
+      ],
+      "notes": "Reg 5(4): veg/non-veg mark exempt. Single-use plastic bottles need the crush statement.",
+      "extra_checks": []
+    },
+    "milk_powder": {
+      "label": "Milk powder or condensed milk",
+      "veg_exempt": true,
+      "required_statements": [
+        {
+          "id": "infant",
+          "need_re": [
+            "not to be used for infants below six months"
+          ],
+          "text": "NOT TO BE USED FOR INFANTS BELOW SIX MONTHS",
+          "ref": "Reg 7(1), Sch II 2.3"
+        }
+      ],
+      "notes": "Reg 5(4): milk powders are exempt from the veg/non-veg mark.",
+      "extra_checks": []
+    },
+    "liquid_milk": {
+      "label": "Liquid milk",
+      "veg_exempt": true,
+      "notes": "Reg 5(4): liquid milk is exempt from the veg/non-veg mark.",
+      "extra_checks": []
+    },
+    "honey": {
+      "label": "Honey",
+      "veg_exempt": true,
+      "single_ingredient": true,
+      "raw_agri_allergen_exempt": true,
+      "notes": "Reg 5(4): honey is exempt from the veg/non-veg mark.",
+      "extra_checks": []
+    },
+    "pan_masala": {
+      "label": "Pan masala",
+      "required_statements": [
+        {
+          "id": "pan",
+          "need_re": [
+            "chewing of pan masala is injurious to health"
+          ],
+          "text": "CHEWING OF PAN MASALA IS INJURIOUS TO HEALTH (must cover 50% of the front of the pack)",
+          "ref": "Reg 7(1), Sch II 1(3)"
+        }
+      ],
+      "notes": "Sch II 1(3) warning is mandatory.",
+      "extra_checks": []
+    }
+  },
+  "manual_checks": [
+    {
+      "id": "letter_height",
+      "label": "Minimum letter and numeral height",
+      "ref": "Reg 6(3), Table I",
+      "table": [
+        {
+          "max_area": 200,
+          "normal": 1,
+          "moulded": 2
+        },
+        {
+          "max_area": 500,
+          "normal": 2,
+          "moulded": 4
+        },
+        {
+          "max_area": 2500,
+          "normal": 3,
+          "moulded": 5
+        },
+        {
+          "max_area": null,
+          "normal": 6,
+          "moulded": 8
+        }
+      ]
+    },
+    {
+      "id": "veg_symbol_size",
+      "label": "Veg / non-veg symbol size",
+      "ref": "Reg 5(4)(c)",
+      "table": [
+        {
+          "max_area": 100,
+          "circle": 3,
+          "triangle": 2.5,
+          "square": 6
+        },
+        {
+          "max_area": 500,
+          "circle": 4,
+          "triangle": 3.5,
+          "square": 8
+        },
+        {
+          "max_area": 2500,
+          "circle": 6,
+          "triangle": 5,
+          "square": 12
+        },
+        {
+          "max_area": null,
+          "circle": 8,
+          "triangle": 7,
+          "square": 16
+        }
+      ]
+    },
+    {
+      "id": "pdp_area",
+      "label": "Principal display panel area",
+      "ref": "Reg 6(2)",
+      "text": "At least 40% of height x width of the largest panel (rectangular pack), 40% of height x average circumference (cylindrical pack), or 20% of total surface area (other shapes)."
+    },
+    {
+      "id": "contrast",
+      "label": "FSSAI logo and licence number in a colour that contrasts with the background",
+      "ref": "Reg 5(7)",
+      "text": "Cannot be judged reliably from a photo. Check on the printed pack."
+    },
+    {
+      "id": "legible",
+      "label": "Label clear, prominent, indelible and readily legible; will not separate from the container",
+      "ref": "Reg 4(6), 4(7)",
+      "text": "Check on the printed pack."
+    },
+    {
+      "id": "outer_wrapper",
+      "label": "Outer wrapper carries all declarations unless transparent",
+      "ref": "Reg 4(8)",
+      "text": "Check if the product is sold in an outer wrapper."
+    },
+    {
+      "id": "ingredient_order",
+      "label": "Ingredients in descending order by weight",
+      "ref": "Reg 5(2)",
+      "text": "Needs the recipe or bill of materials to confirm."
+    },
+    {
+      "id": "ni_values",
+      "label": "Nutrition values supported by lab analysis",
+      "ref": "Reg 5(3)(d)",
+      "text": "Declared values must be supported by testing. Photo checks cannot confirm this."
+    }
+  ],
+  "claims": {
+    "synonyms": [
+      {
+        "id": "low_energy",
+        "patterns": [
+          "low calorie",
+          "low energy",
+          "low cal"
+        ]
+      },
+      {
+        "id": "energy_free",
+        "patterns": [
+          "calorie free",
+          "zero calorie",
+          "energy free"
+        ]
+      },
+      {
+        "id": "low_fat",
+        "patterns": [
+          "low fat",
+          "low-fat"
+        ]
+      },
+      {
+        "id": "fat_free",
+        "patterns": [
+          "fat free",
+          "fat-free",
+          "zero fat",
+          "0% fat"
+        ]
+      },
+      {
+        "id": "low_sat_fat",
+        "patterns": [
+          "low saturated fat",
+          "low sat fat"
+        ]
+      },
+      {
+        "id": "sat_fat_free",
+        "patterns": [
+          "saturated fat free",
+          "sat fat free"
+        ]
+      },
+      {
+        "id": "trans_fat_free",
+        "patterns": [
+          "trans fat free",
+          "trans-fat free",
+          "zero trans",
+          "0% trans",
+          "no trans fat",
+          "0 trans"
+        ]
+      },
+      {
+        "id": "cholesterol_free",
+        "patterns": [
+          "cholesterol free",
+          "cholesterol-free",
+          "zero cholesterol",
+          "0% cholesterol",
+          "no cholesterol"
+        ]
+      },
+      {
+        "id": "cholesterol_low",
+        "patterns": [
+          "low cholesterol"
+        ]
+      },
+      {
+        "id": "low_sugar",
+        "patterns": [
+          "low sugar",
+          "low-sugar"
+        ]
+      },
+      {
+        "id": "sugar_free",
+        "patterns": [
+          "sugar free",
+          "sugar-free",
+          "zero sugar",
+          "0% sugar"
+        ]
+      },
+      {
+        "id": "no_added_sugar",
+        "patterns": [
+          "no added sugar",
+          "no sugar added",
+          "without added sugar",
+          "no added sugars"
+        ]
+      },
+      {
+        "id": "low_sodium",
+        "patterns": [
+          "low sodium",
+          "low salt"
+        ]
+      },
+      {
+        "id": "very_low_sodium",
+        "patterns": [
+          "very low sodium"
+        ]
+      },
+      {
+        "id": "sodium_free",
+        "patterns": [
+          "sodium free",
+          "salt free",
+          "zero sodium"
+        ]
+      },
+      {
+        "id": "no_added_salt",
+        "patterns": [
+          "no added salt",
+          "no salt added",
+          "without added salt"
+        ]
+      },
+      {
+        "id": "natural",
+        "patterns": [
+          "natural",
+          "100% natural",
+          "all natural"
+        ]
+      },
+      {
+        "id": "pure",
+        "patterns": [
+          "pure",
+          "100% pure"
+        ]
+      },
+      {
+        "id": "authentic_family",
+        "patterns": [
+          "authentic",
+          "genuine",
+          "real",
+          "original",
+          "traditional"
+        ]
+      },
+      {
+        "id": "disease_claim",
+        "patterns": [
+          "diabetic friendly",
+          "diabetes friendly",
+          "for diabetics",
+          "cures",
+          "prevents",
+          "heart healthy",
+          "boosts immunity",
+          "treats"
+        ]
+      },
+      {
+        "id": "homemade",
+        "patterns": [
+          "home made",
+          "homemade",
+          "home-made",
+          "home cooked",
+          "home-cooked"
+        ]
+      }
+    ],
+    "numeric": [
+      {
+        "id": "low_energy",
+        "label": "Low energy",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "energy_kcal",
+            "solid": 40,
+            "liquid": 20,
+            "op": "<=",
+            "unit": "kcal"
+          }
+        ]
+      },
+      {
+        "id": "energy_free",
+        "label": "Energy free",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "energy_kcal",
+            "solid": null,
+            "liquid": 4,
+            "op": "<=",
+            "unit": "kcal"
+          }
+        ],
+        "note": "The schedule gives an energy-free limit for liquids only."
+      },
+      {
+        "id": "low_fat",
+        "label": "Low fat",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "total_fat_g",
+            "solid": 3,
+            "liquid": 1.5,
+            "op": "<=",
+            "unit": "g"
+          }
+        ]
+      },
+      {
+        "id": "fat_free",
+        "label": "Fat free",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "total_fat_g",
+            "solid": 0.5,
+            "liquid": 0.5,
+            "op": "<=",
+            "unit": "g"
+          }
+        ]
+      },
+      {
+        "id": "low_sat_fat",
+        "label": "Low saturated fat",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "saturated_fat_g",
+            "solid": 1.5,
+            "liquid": 0.75,
+            "op": "<=",
+            "unit": "g"
+          },
+          {
+            "n": "sat_energy_pct",
+            "solid": 10,
+            "liquid": 10,
+            "op": "<=",
+            "unit": "% of energy"
+          }
+        ]
+      },
+      {
+        "id": "sat_fat_free",
+        "label": "Saturated fat free",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "saturated_fat_g",
+            "solid": 0.1,
+            "liquid": 0.1,
+            "op": "<=",
+            "unit": "g"
+          }
+        ]
+      },
+      {
+        "id": "trans_fat_free",
+        "label": "Trans fat free",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "trans_fat_g",
+            "solid": 0.2,
+            "liquid": 0.2,
+            "op": "<",
+            "unit": "g"
+          }
+        ],
+        "note": "For edible oils the schedule has a different figure, so confirm for oils."
+      },
+      {
+        "id": "cholesterol_free",
+        "label": "Cholesterol free",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "cholesterol_mg",
+            "solid": 5,
+            "liquid": 5,
+            "op": "<=",
+            "unit": "mg"
+          },
+          {
+            "n": "saturated_fat_g",
+            "solid": 1.5,
+            "liquid": 0.75,
+            "op": "<=",
+            "unit": "g"
+          },
+          {
+            "n": "sat_energy_pct",
+            "solid": 10,
+            "liquid": 10,
+            "op": "<=",
+            "unit": "% of energy"
+          }
+        ]
+      },
+      {
+        "id": "cholesterol_low",
+        "label": "Low cholesterol",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "cholesterol_mg",
+            "solid": 20,
+            "liquid": 10,
+            "op": "<=",
+            "unit": "mg"
+          },
+          {
+            "n": "saturated_fat_g",
+            "solid": 1.5,
+            "liquid": 0.75,
+            "op": "<=",
+            "unit": "g"
+          },
+          {
+            "n": "sat_energy_pct",
+            "solid": 10,
+            "liquid": 10,
+            "op": "<=",
+            "unit": "% of energy"
+          }
+        ]
+      },
+      {
+        "id": "low_sugar",
+        "label": "Low sugar",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "total_sugars_g",
+            "solid": 5,
+            "liquid": 2.5,
+            "op": "<=",
+            "unit": "g"
+          }
+        ]
+      },
+      {
+        "id": "sugar_free",
+        "label": "Sugar free",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "total_sugars_g",
+            "solid": 0.5,
+            "liquid": 0.5,
+            "op": "<=",
+            "unit": "g"
+          }
+        ]
+      },
+      {
+        "id": "low_sodium",
+        "label": "Low sodium",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "sodium_mg",
+            "solid": 120,
+            "liquid": 120,
+            "op": "<=",
+            "unit": "mg"
+          }
+        ]
+      },
+      {
+        "id": "very_low_sodium",
+        "label": "Very low sodium",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "sodium_mg",
+            "solid": 40,
+            "liquid": 40,
+            "op": "<=",
+            "unit": "mg"
+          }
+        ]
+      },
+      {
+        "id": "sodium_free",
+        "label": "Sodium free",
+        "ref": "Claims Regs 2018, Sch I",
+        "checks": [
+          {
+            "n": "sodium_mg",
+            "solid": 5,
+            "liquid": 5,
+            "op": "<=",
+            "unit": "mg"
+          }
+        ]
+      }
+    ]
+  }
+}
