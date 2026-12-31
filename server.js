@@ -3,6 +3,7 @@ const path = require('path');
 const os = require('os');
 const express = require('express');
 const extractHandler = require('./api/extract');
+const brandExtractHandler = require('./api/brand-extract');
 const eventHandler = require('./api/event');
 const { hasGeminiApiKey } = require('./lib/gemini-extract');
 
@@ -15,6 +16,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.all('/api/event', eventHandler);
 app.all('/api/extract', extractHandler);
+app.all('/api/brand-extract', brandExtractHandler);
 
 app.get('/api/health', (req, res) => {
   res.json({

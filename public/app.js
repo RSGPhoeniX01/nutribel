@@ -54,6 +54,96 @@ const extraText = {
     image_ready: 'तस्वीर साझा करने या डाउनलोड करने के लिए तैयार है।', language: 'भाषा'
   }
 };
+const brandText = {
+  en: {
+    draft_banner: 'Draft check - not an official FSSAI compliance determination',
+    brand_title: 'Brand Label Check',
+    brand_intro: 'Add the label details, then review the extracted fields before checking the draft compliance report.',
+    step1_inputs: '1. Inputs',
+    step3_review: '3. Review',
+    step4_report: '4. Report',
+    category: 'Category',
+    pack_area: 'Pack area (cm2, optional)',
+    pdp_area: 'Principal display panel area (cm2, optional)',
+    shelf_life: 'Shelf life (days, optional)',
+    imported: 'Imported',
+    physical_form: 'Physical form',
+    label_files: 'Label photos or PDF (up to 6)',
+    extract_brand: 'Read Label with AI',
+    test_sample: 'Test with Sample Label',
+    detailed_notes: 'Detailed notes are in English',
+    review_brand: 'Step 3 - Review Extracted Label',
+    yellow_note: 'Yellow fields were empty or unreadable. Confirm or correct them before generating the report.',
+    back_inputs: 'Back to Inputs',
+    generate_report: 'Generate Step 4 Report',
+    share_brand: 'Share Result as Image',
+    edit_review: 'Edit Review',
+    panels_seen: 'Panels seen',
+    no_panels: 'No panels detected',
+    missing_back: 'No back panel photo was supplied. Missing items may not be visible, not absent.',
+    hide_na: 'Hide N/A items',
+    summary: 'Summary',
+    item: 'Check',
+    status: 'Status',
+    value: 'Value',
+    details: 'Details',
+    claims_table: 'Claims',
+    claim: 'Claim',
+    verdict: 'Verdict',
+    manual_checks: 'Manual checks',
+    notices: 'Notices',
+    present: 'Present',
+    missing: 'Missing',
+    violation: 'Violation',
+    unclear: 'Unclear',
+    manual: 'Manual',
+    na: 'N/A'
+  },
+  hi: {
+    draft_banner: 'मसौदा जांच - आधिकारिक FSSAI अनुपालन निर्धारण नहीं',
+    brand_title: 'ब्रांड लेबल जांच',
+    brand_intro: 'लेबल की जानकारी जोड़ें, मसौदा अनुपालन रिपोर्ट बनाने से पहले पढ़े गए आंकड़े जांचें।',
+    step1_inputs: '1. इनपुट',
+    step3_review: '3. जांच',
+    step4_report: '4. रिपोर्ट',
+    category: 'श्रेणी',
+    pack_area: 'पैकेट का क्षेत्रफल (वर्ग सेमी, वैकल्पिक)',
+    pdp_area: 'मुख्य प्रदर्शन पैनल क्षेत्रफल (वर्ग सेमी, वैकल्पिक)',
+    shelf_life: 'शेल्फ लाइफ (दिन, वैकल्पिक)',
+    imported: 'आयातित',
+    physical_form: 'भौतिक रूप',
+    label_files: 'लेबल फोटो या PDF (अधिकतम 6)',
+    extract_brand: 'AI से लेबल पढ़ें',
+    test_sample: 'नमूना लेबल आज़माएं',
+    detailed_notes: 'विस्तृत नोट अंग्रेज़ी में हैं',
+    review_brand: 'चरण 3 - पढ़े गए लेबल की जांच',
+    yellow_note: 'पीले खाने खाली थे या पढ़े नहीं जा सके। रिपोर्ट बनाने से पहले उन्हें जांचें या सुधारें।',
+    back_inputs: 'इनपुट पर वापस जाएं',
+    generate_report: 'चरण 4 रिपोर्ट बनाएं',
+    share_brand: 'नतीजे की तस्वीर साझा करें',
+    edit_review: 'जांच बदलें',
+    panels_seen: 'देखे गए पैनल',
+    no_panels: 'कोई पैनल नहीं मिला',
+    missing_back: 'पीछे का पैनल नहीं दिया गया। संभव है कि कोई चीज़ गायब नहीं बल्कि फोटो में दिखाई नहीं दे रही हो।',
+    hide_na: 'N/A आइटम छिपाएं',
+    summary: 'सारांश',
+    item: 'जांच',
+    status: 'स्थिति',
+    value: 'मान',
+    details: 'जानकारी',
+    claims_table: 'दावे',
+    claim: 'दावा',
+    verdict: 'नतीजा',
+    manual_checks: 'मैनुअल जांच',
+    notices: 'सूचनाएं',
+    present: 'मौजूद',
+    missing: 'नहीं मिला',
+    violation: 'उल्लंघन',
+    unclear: 'स्पष्ट नहीं',
+    manual: 'मैनुअल',
+    na: 'लागू नहीं'
+  }
+};
 const analyticsEvents = new Set([
   'scan_started',
   'scan_succeeded',
@@ -72,6 +162,10 @@ let language = 'en';
 let photos = [];
 let installPrompt = null;
 let lastAnalysis = null;
+let brandLabel = null;
+let brandRules = null;
+let brandReport = null;
+let brandFiles = [];
 const $ = (id) => document.getElementById(id);
 
 function text(key, params) {
@@ -130,6 +224,7 @@ function setLanguage(next) {
   document.querySelectorAll('#claimsGrid [data-claim]').forEach((label) => {
     label.querySelector('span').textContent = text(`cl_${label.dataset.claim}`);
   });
+  setBrandLanguage();
   if (lastAnalysis) renderVerdict();
 }
 
@@ -525,40 +620,404 @@ function formBasisUnit() {
   return lastAnalysis.form.kind === 'drink' ? 'per_drink' : 'per_solid';
 }
 
-function renderBrandReport(form, analysis) {
-  const report = $('brandReportArea');
-  report.replaceChildren();
-  const intro = element('div', 'alert alert-warn', text('brand_disclaimer'));
-  report.appendChild(intro);
-  const title = element('h2', '', form.product || text('title'));
-  report.appendChild(title);
-  const table = element('table', 'table-clean');
-  const head = document.createElement('thead');
-  const headRow = document.createElement('tr');
-  [text('nutrition'), text('status'), text('details')].forEach((label) => headRow.appendChild(element('th', '', label)));
-  head.appendChild(headRow);
-  table.appendChild(head);
-  const body = document.createElement('tbody');
-  analysis.rows.forEach((row) => {
-    const tr = document.createElement('tr');
-    tr.append(element('td', '', nutrientLabel(row.key)), element('td', '', text(`lvl_${row.level}`)), element('td', '', `${row.value} ${row.unit}`));
-    body.appendChild(tr);
+function brandTextValue(key) {
+  return (brandText[language] || brandText.en)[key] || key;
+}
+
+function setBrandLanguage() {
+  document.querySelectorAll('[data-brand-i18n]').forEach((node) => {
+    const key = node.dataset.brandI18n;
+    node.textContent = brandTextValue(key);
   });
-  const metadata = [
-    [text('field_fssai'), form.fssai || text('unknown')],
-    [text('field_veg'), form.veg || text('unknown')],
-    [text('field_qty'), form.quantity || text('unknown')],
-    [text('field_date'), form.date || text('unknown')],
-    [text('field_allergen'), form.allergen || text('unknown')],
-    [text('field_address'), form.address === '' ? text('unknown') : form.address === 'true' ? text('present') : text('missing')]
-  ];
-  metadata.forEach(([name, value]) => {
+  const categoryLabels = language === 'hi'
+    ? { generic: 'सामान्य', single_spice: 'एक मसाला', spice_mix: 'मसाला मिश्रण', sprinkler_masala: 'छिड़काव मसाला', chilli_powder: 'मिर्च पाउडर', pepper: 'काली मिर्च', salt: 'नमक', edible_oil: 'खाने का तेल', snack_bakery: 'स्नैक / बेकरी', beverage: 'पेय', packaged_water: 'पैक्ड पानी', milk_powder: 'दूध पाउडर', liquid_milk: 'तरल दूध', honey: 'शहद', pan_masala: 'पान मसाला' }
+    : { generic: 'Generic', single_spice: 'Single spice', spice_mix: 'Spice mix', sprinkler_masala: 'Sprinkler masala', chilli_powder: 'Chilli powder', pepper: 'Pepper', salt: 'Salt', edible_oil: 'Edible oil', snack_bakery: 'Snack / bakery', beverage: 'Beverage', packaged_water: 'Packaged water', milk_powder: 'Milk powder', liquid_milk: 'Liquid milk', honey: 'Honey', pan_masala: 'Pan masala' };
+  document.querySelectorAll('#brandCategory option').forEach((option) => {
+    option.textContent = categoryLabels[option.value] || option.textContent;
+  });
+  document.querySelectorAll('#brandImported option').forEach((option) => {
+    option.textContent = language === 'hi' ? (option.value === 'true' ? 'हां' : 'नहीं') : (option.value === 'true' ? 'Yes' : 'No');
+  });
+  document.querySelectorAll('#brandPhysicalForm option').forEach((option) => {
+    option.textContent = language === 'hi' ? (option.value === 'liquid' ? 'तरल' : 'ठोस') : (option.value === 'liquid' ? 'Liquid' : 'Solid');
+  });
+  if (brandReport) renderBrandReport();
+}
+
+function showBrandStep(step) {
+  [1, 3, 4].forEach((number) => {
+    $(`brandStep${number}`).classList.toggle('hidden', number !== step);
+  });
+  document.querySelectorAll('[data-brand-step]').forEach((button) => {
+    button.classList.toggle('active', Number(button.dataset.brandStep) === step);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function readBrandInputs() {
+  return {
+    category: $('brandCategory').value,
+    pack_area_cm2: readOptionalNumber($('brandPackArea').value),
+    pdp_area_cm2: readOptionalNumber($('brandPdpArea').value),
+    shelf_life_days: readOptionalNumber($('brandShelfLife').value),
+    imported: $('brandImported').value === 'true',
+    physical_form: $('brandPhysicalForm').value
+  };
+}
+
+function readOptionalNumber(value) {
+  if (value === '' || value == null) return null;
+  const number = Number(value);
+  return isFinite(number) ? number : null;
+}
+
+async function loadBrandRules() {
+  if (brandRules) return brandRules;
+  const response = await fetch('/config/label-compliance-rules.json', { cache: 'no-store' });
+  if (!response.ok) throw new Error('Could not load compliance rules.');
+  brandRules = await response.json();
+  return brandRules;
+}
+
+function brandReviewField(container, id, label, value, options) {
+  const settings = options || {};
+  const wrapper = element('div', 'field');
+  wrapper.dataset.brandField = id;
+  if (settings.empty) wrapper.classList.add('brand-field-empty');
+  const labelNode = element('label', '', label);
+  labelNode.htmlFor = `brand_${id}`;
+  let input;
+  if (settings.select) {
+    input = document.createElement('select');
+    (settings.options || []).forEach((optionValue) => {
+      const option = document.createElement('option');
+      option.value = optionValue;
+      option.textContent = settings.labels && settings.labels[optionValue] ? settings.labels[optionValue] : String(optionValue);
+      input.appendChild(option);
+    });
+    input.value = value == null ? '' : String(value);
+  } else if (settings.textarea) {
+    input = document.createElement('textarea');
+    input.value = Array.isArray(value) ? value.join('\n') : (value == null ? '' : String(value));
+  } else {
+    input = document.createElement('input');
+    input.type = settings.number ? 'number' : 'text';
+    input.value = value == null ? '' : String(value);
+  }
+  input.id = `brand_${id}`;
+  wrapper.append(labelNode, input);
+  container.appendChild(wrapper);
+  return input;
+}
+
+function buildBrandReview(label) {
+  brandLabel = label && typeof label === 'object' ? label : {};
+  const container = $('brandReviewFields');
+  container.replaceChildren();
+  const unreadable = new Set(Array.isArray(brandLabel.unreadable_fields) ? brandLabel.unreadable_fields : []);
+  const nutrition = brandLabel.nutrition || {};
+  const values = nutrition.values || {};
+  const veg = brandLabel.veg_mark || {};
+  const manufacturer = brandLabel.manufacturer || {};
+  const fssai = brandLabel.fssai || {};
+  const dates = brandLabel.dates || {};
+  const empty = (id, value) => unreadable.has(id) || value == null || value === '';
+
+  brandReviewField(container, 'name_of_food', 'Name of food', brandLabel.name_of_food, { empty: empty('name_of_food', brandLabel.name_of_food) });
+  brandReviewField(container, 'brand_name', 'Brand name', brandLabel.brand_name, { empty: empty('brand_name', brandLabel.brand_name) });
+  brandReviewField(container, 'ingredients_text', 'Ingredients', brandLabel.ingredients_text, { textarea: true, empty: empty('ingredients_text', brandLabel.ingredients_text) });
+  brandReviewField(container, 'language', 'Mandatory information language', brandLabel.language, { select: true, empty: empty('language', brandLabel.language), options: ['english', 'hindi', 'both', 'other_only'] });
+  brandReviewField(container, 'nutrition_present', 'Nutrition table present', nutrition.present, { select: true, empty: false, options: ['true', 'false'] });
+  brandReviewField(container, 'nutrition_basis', 'Nutrition basis', nutrition.basis, { select: true, empty: empty('nutrition.basis', nutrition.basis), options: ['per100', 'per_serve'] });
+  brandReviewField(container, 'nutrition_serving_size_text', 'Serving size text', nutrition.serving_size_text, { empty: empty('nutrition.serving_size_text', nutrition.serving_size_text) });
+  brandReviewField(container, 'nutrition_servings_per_pack', 'Servings per pack', nutrition.servings_per_pack, { number: true, empty: empty('nutrition.servings_per_pack', nutrition.servings_per_pack) });
+  brandReviewField(container, 'nutrition_rda_percent_present', '% RDA shown', nutrition.rda_percent_present, { select: true, empty: nutrition.rda_percent_present == null, options: ['', 'true', 'false'], labels: { '': 'Unknown', true: 'Present', false: 'Missing' } });
+
+  ['energy_kcal', 'protein_g', 'carbohydrate_g', 'total_sugars_g', 'added_sugars_g', 'total_fat_g', 'saturated_fat_g', 'trans_fat_g', 'cholesterol_mg', 'sodium_mg'].forEach((key) => {
+    brandReviewField(container, `nutrition_${key}`, key.replace(/_/g, ' '), values[key], { number: true, empty: empty(`nutrition.values.${key}`, values[key]) });
+  });
+
+  brandReviewField(container, 'veg_present', 'Veg mark present', veg.present, { select: true, empty: false, options: ['true', 'false'] });
+  brandReviewField(container, 'veg_type', 'Veg mark type', veg.type, { select: true, empty: empty('veg_mark.type', veg.type), options: ['', 'veg', 'non_veg'] });
+  brandReviewField(container, 'veg_shape', 'Veg mark shape', veg.shape, { empty: empty('veg_mark.shape', veg.shape) });
+  brandReviewField(container, 'veg_colour', 'Veg mark colour', veg.colour, { empty: empty('veg_mark.colour', veg.colour) });
+  brandReviewField(container, 'manufacturer_name', 'Manufacturer name', manufacturer.name, { empty: empty('manufacturer.name', manufacturer.name) });
+  brandReviewField(container, 'manufacturer_address', 'Manufacturer address', manufacturer.address, { textarea: true, empty: empty('manufacturer.address', manufacturer.address) });
+  brandReviewField(container, 'manufacturer_qualifier', 'Manufacturer qualifier', manufacturer.qualifier_text, { empty: empty('manufacturer.qualifier_text', manufacturer.qualifier_text) });
+  brandReviewField(container, 'manufacturer_importer', 'Importer text', manufacturer.importer_text, { empty: empty('manufacturer.importer_text', manufacturer.importer_text) });
+  brandReviewField(container, 'fssai_logo_present', 'FSSAI logo present', fssai.logo_present, { select: true, empty: false, options: ['true', 'false'] });
+  brandReviewField(container, 'fssai_licence_number', 'FSSAI licence number', fssai.licence_number, { empty: empty('fssai.licence_number', fssai.licence_number) });
+  brandReviewField(container, 'net_quantity_text', 'Net quantity', brandLabel.net_quantity_text, { empty: empty('net_quantity_text', brandLabel.net_quantity_text) });
+  brandReviewField(container, 'mrp_present', 'MRP present', brandLabel.mrp_present, { select: true, empty: false, options: ['true', 'false'] });
+  brandReviewField(container, 'mrp_text', 'MRP text', brandLabel.mrp_text, { empty: empty('mrp_text', brandLabel.mrp_text) });
+  brandReviewField(container, 'consumer_care_present', 'Consumer care present', brandLabel.consumer_care_present, { select: true, empty: false, options: ['true', 'false'] });
+  brandReviewField(container, 'consumer_care_text', 'Consumer care text', brandLabel.consumer_care_text, { textarea: true, empty: empty('consumer_care_text', brandLabel.consumer_care_text) });
+  brandReviewField(container, 'batch_text', 'Batch / lot / code', brandLabel.batch_text, { empty: empty('batch_text', brandLabel.batch_text) });
+  brandReviewField(container, 'date_mfg', 'Manufacture / packing date', dates.mfg_or_pack_text, { empty: empty('dates.mfg_or_pack_text', dates.mfg_or_pack_text) });
+  brandReviewField(container, 'date_expiry', 'Expiry / use-by date', dates.expiry_or_use_by_text, { empty: empty('dates.expiry_or_use_by_text', dates.expiry_or_use_by_text) });
+  brandReviewField(container, 'date_best_before', 'Best before date', dates.best_before_text, { empty: empty('dates.best_before_text', dates.best_before_text) });
+  brandReviewField(container, 'date_other', 'Unlabelled / other date', dates.other_text, { empty: empty('dates.other_text', dates.other_text) });
+  brandReviewField(container, 'country_of_origin_text', 'Country of origin', brandLabel.country_of_origin_text, { empty: empty('country_of_origin_text', brandLabel.country_of_origin_text) });
+  brandReviewField(container, 'instructions_text', 'Instructions', brandLabel.instructions_text, { textarea: true, empty: empty('instructions_text', brandLabel.instructions_text) });
+  brandReviewField(container, 'allergen_text', 'Allergen text', brandLabel.allergen_text, { textarea: true, empty: empty('allergen_text', brandLabel.allergen_text) });
+  brandReviewField(container, 'declarations_found', 'Declarations found', brandLabel.declarations_found, { textarea: true, empty: !Array.isArray(brandLabel.declarations_found) || brandLabel.declarations_found.length === 0 });
+  brandReviewField(container, 'spice_content_text', 'Minimum spice content', brandLabel.spice_content_text, { empty: empty('spice_content_text', brandLabel.spice_content_text) });
+  brandReviewField(container, 'salt_percent_text', 'Salt percent', brandLabel.salt_percent_text, { empty: empty('salt_percent_text', brandLabel.salt_percent_text) });
+  brandReviewField(container, 'oil_declaration_text', 'Oil declaration', brandLabel.oil_declaration_text, { empty: empty('oil_declaration_text', brandLabel.oil_declaration_text) });
+  brandReviewField(container, 'claims', 'Claims', brandLabel.claims, { textarea: true, empty: !Array.isArray(brandLabel.claims) || brandLabel.claims.length === 0 });
+
+  const panels = Array.isArray(brandLabel.panels_seen) ? brandLabel.panels_seen : [];
+  const panelBox = $('brandPanelsSeen');
+  panelBox.replaceChildren();
+  const heading = element('strong', '', `${brandTextValue('panels_seen')}: `);
+  panelBox.appendChild(heading);
+  if (!panels.length) panelBox.appendChild(element('span', 'brand-panel-chip', brandTextValue('no_panels')));
+  else panels.forEach((panel) => panelBox.appendChild(element('span', 'brand-panel-chip', panel)));
+}
+
+function brandValue(id) {
+  const node = $(`brand_${id}`);
+  return node ? node.value : '';
+}
+
+function brandOptionalText(id) {
+  const value = brandValue(id).trim();
+  return value || null;
+}
+
+function brandOptionalNumber(id) {
+  const value = brandValue(id);
+  if (value === '') return null;
+  const number = Number(value);
+  return isFinite(number) ? number : null;
+}
+
+function brandOptionalBoolean(id) {
+  const value = brandValue(id);
+  if (value === '') return null;
+  return value === 'true';
+}
+
+function brandTextLines(id) {
+  return brandValue(id).split(/\r?\n|,/).map((value) => value.trim()).filter(Boolean);
+}
+
+function readBrandReview() {
+  const result = {
+    panels_seen: brandLabel.panels_seen || [],
+    unreadable_fields: brandLabel.unreadable_fields || [],
+    name_of_food: brandOptionalText('name_of_food'),
+    brand_name: brandOptionalText('brand_name'),
+    ingredients_text: brandOptionalText('ingredients_text'),
+    language: brandOptionalText('language'),
+    nutrition: {
+      present: brandOptionalBoolean('nutrition_present') === true,
+      basis: brandOptionalText('nutrition_basis'),
+      values: {},
+      serving_size_text: brandOptionalText('nutrition_serving_size_text'),
+      servings_per_pack: brandOptionalNumber('nutrition_servings_per_pack'),
+      rda_percent_present: brandOptionalBoolean('nutrition_rda_percent_present'),
+      notes: brandLabel.nutrition && brandLabel.nutrition.notes || null
+    },
+    veg_mark: {
+      present: brandOptionalBoolean('veg_present') === true,
+      type: brandOptionalText('veg_type'),
+      shape: brandOptionalText('veg_shape'),
+      colour: brandOptionalText('veg_colour')
+    },
+    manufacturer: {
+      name: brandOptionalText('manufacturer_name'),
+      address: brandOptionalText('manufacturer_address'),
+      qualifier_text: brandOptionalText('manufacturer_qualifier'),
+      importer_text: brandOptionalText('manufacturer_importer')
+    },
+    fssai: {
+      logo_present: brandOptionalBoolean('fssai_logo_present') === true,
+      licence_number: brandOptionalText('fssai_licence_number')
+    },
+    net_quantity_text: brandOptionalText('net_quantity_text'),
+    mrp_present: brandOptionalBoolean('mrp_present') === true,
+    mrp_text: brandOptionalText('mrp_text'),
+    consumer_care_present: brandOptionalBoolean('consumer_care_present') === true,
+    consumer_care_text: brandOptionalText('consumer_care_text'),
+    batch_text: brandOptionalText('batch_text'),
+    dates: {
+      mfg_or_pack_text: brandOptionalText('date_mfg'),
+      expiry_or_use_by_text: brandOptionalText('date_expiry'),
+      best_before_text: brandOptionalText('date_best_before'),
+      other_text: brandOptionalText('date_other')
+    },
+    country_of_origin_text: brandOptionalText('country_of_origin_text'),
+    instructions_text: brandOptionalText('instructions_text'),
+    allergen_text: brandOptionalText('allergen_text'),
+    declarations_found: brandTextLines('declarations_found'),
+    spice_content_text: brandOptionalText('spice_content_text'),
+    salt_percent_text: brandOptionalText('salt_percent_text'),
+    oil_declaration_text: brandOptionalText('oil_declaration_text'),
+    claims: brandTextLines('claims')
+  };
+  ['energy_kcal', 'protein_g', 'carbohydrate_g', 'total_sugars_g', 'added_sugars_g', 'total_fat_g', 'saturated_fat_g', 'trans_fat_g', 'cholesterol_mg', 'sodium_mg'].forEach((key) => {
+    result.nutrition.values[key] = brandOptionalNumber(`nutrition_${key}`);
+  });
+  Object.assign(result, readBrandInputs());
+  return result;
+}
+
+async function loadBrandSample() {
+  try {
+    const response = await fetch('/config/sample-label.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not load sample label.');
+    const sample = await response.json();
+    if (sample.category) $('brandCategory').value = sample.category;
+    buildBrandReview(Object.assign({}, sample, readBrandInputs()));
+    showBrandStep(3);
+  } catch (error) {
+    window.alert(error.message);
+  }
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ data: String(reader.result), mimeType: file.type });
+    reader.onerror = () => reject(new Error('Could not read the selected file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function extractBrandLabel() {
+  if (!brandFiles.length) return;
+  const button = $('brandExtractBtn');
+  button.disabled = true;
+  try {
+    const images = [];
+    for (const file of brandFiles) {
+      if (file.type === 'application/pdf') {
+        images.push(await readFileAsDataUrl(file));
+      } else {
+        images.push(await resizeImage(file));
+      }
+    }
+    const response = await fetch('/api/brand-extract', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ images })
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || 'Brand extraction failed.');
+    buildBrandReview(Object.assign({}, payload.data, readBrandInputs()));
+    showBrandStep(3);
+  } catch (error) {
+    window.alert(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function generateBrandReport() {
+  try {
+    const rules = await loadBrandRules();
+    const label = readBrandReview();
+    brandReport = window.LabelCompliance.check(label, rules, { today: new Date().toISOString().slice(0, 10) });
+    renderBrandReport();
+    showBrandStep(4);
+  } catch (error) {
+    window.alert(error.message);
+  }
+}
+
+function brandStatusText(status) {
+  return brandTextValue(status === 'na' ? 'na' : status);
+}
+
+function appendBrandTable(container, headers, rows) {
+  const wrap = element('div', 'brand-table-wrap');
+  const table = element('table', 'table-clean');
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+  headers.forEach((header) => headRow.appendChild(element('th', '', header)));
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  const body = document.createElement('tbody');
+  rows.forEach((cells) => {
     const tr = document.createElement('tr');
-    tr.append(element('td', '', name), element('td', '', value), element('td', '', ''));
+    cells.forEach((cell) => tr.appendChild(cell));
     body.appendChild(tr);
   });
   table.appendChild(body);
-  report.appendChild(table);
+  wrap.appendChild(table);
+  container.appendChild(wrap);
+}
+
+function renderBrandReport() {
+  if (!brandReport) return;
+  const report = $('brandReportArea');
+  report.replaceChildren();
+  report.appendChild(element('div', 'alert alert-warn', brandTextValue('draft_banner')));
+  report.appendChild(element('h2', '', brandTextValue('summary')));
+
+  const summary = element('div', 'brand-summary');
+  const counts = brandReport.summary.items;
+  ['present', 'missing', 'violation', 'unclear', 'manual', 'na'].forEach((status) => {
+    const item = element('div', 'brand-summary-item');
+    item.append(element('strong', '', String(counts[status] || 0)), element('span', '', brandStatusText(status)));
+    summary.appendChild(item);
+  });
+  report.appendChild(summary);
+
+  const toggleRow = element('label', 'brand-toggle-row');
+  const hideNa = document.createElement('input');
+  hideNa.type = 'checkbox';
+  hideNa.id = 'brandHideNa';
+  toggleRow.append(hideNa, document.createTextNode(brandTextValue('hide_na')));
+  report.appendChild(toggleRow);
+
+  const panels = brandLabel && Array.isArray(brandLabel.panels_seen) ? brandLabel.panels_seen : [];
+  if (!panels.includes('back')) report.appendChild(element('div', 'brand-notice', brandTextValue('missing_back')));
+
+  const tableWrap = element('div', 'brand-table-wrap');
+  const table = element('table', 'table-clean');
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+  [brandTextValue('item'), brandTextValue('status'), brandTextValue('value'), brandTextValue('details')].forEach((label) => headRow.appendChild(element('th', '', label)));
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  const body = document.createElement('tbody');
+  brandReport.items.forEach((item) => {
+    const tr = document.createElement('tr');
+    tr.dataset.brandStatus = item.status;
+    tr.appendChild(element('td', '', item.label));
+    const statusCell = element('td', '');
+    statusCell.appendChild(element('span', `brand-status brand-status-${item.status}`, brandStatusText(item.status)));
+    tr.append(statusCell, element('td', '', item.value == null ? '' : String(item.value)), element('td', '', `${item.message}${item.ref ? ` [${item.ref}]` : ''}`));
+    body.appendChild(tr);
+  });
+  table.appendChild(body);
+  tableWrap.appendChild(table);
+  report.appendChild(tableWrap);
+
+  hideNa.addEventListener('change', () => {
+    table.querySelectorAll('tr[data-brand-status="na"]').forEach((tr) => tr.classList.toggle('hidden', hideNa.checked));
+  });
+
+  report.appendChild(element('h3', '', brandTextValue('claims_table')));
+  const claimRows = brandReport.claims.map((claim) => {
+    const trStatus = element('td', '');
+    trStatus.appendChild(element('span', `brand-status brand-status-${claim.status}`, brandStatusText(claim.status)));
+    return [element('td', '', claim.claim), trStatus, element('td', '', claim.verdict), element('td', '', `${claim.message}${claim.ref ? ` [${claim.ref}]` : ''}`)];
+  });
+  appendBrandTable(report, [brandTextValue('claim'), brandTextValue('status'), brandTextValue('verdict'), brandTextValue('details')], claimRows);
+
+  report.appendChild(element('h3', '', brandTextValue('manual_checks')));
+  const manualRows = brandReport.manual_checks.map((item) => {
+    const status = element('td', '');
+    status.appendChild(element('span', 'brand-status brand-status-manual', brandTextValue('manual')));
+    return [element('td', '', item.label), status, element('td', '', `${item.message}${item.ref ? ` [${item.ref}]` : ''}`)];
+  });
+  appendBrandTable(report, [brandTextValue('item'), brandTextValue('status'), brandTextValue('details')], manualRows);
+
+  report.appendChild(element('h3', '', brandTextValue('notices')));
+  brandReport.notices.forEach((notice) => report.appendChild(element('div', 'brand-notice', notice)));
 }
 
 function seeVerdict() {
@@ -606,7 +1065,51 @@ function convertPerServe() {
   $('qualityNotesBox').classList.remove('hidden');
 }
 
+async function shareBrandResult() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 720;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not create result image.');
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 44px sans-serif';
+  ctx.fillText(brandTextValue('brand_title'), 60, 80);
+  ctx.font = 'bold 28px sans-serif';
+  let y = 150;
+  ['present', 'missing', 'violation', 'unclear', 'manual', 'na'].forEach((status) => {
+    const count = brandReport.summary.items[status] || 0;
+    ctx.fillText(`${brandStatusText(status)}: ${count}`, 60, y);
+    y += 46;
+  });
+  ctx.font = '24px sans-serif';
+  y += 20;
+  brandReport.claims.slice(0, 7).forEach((claim) => {
+    ctx.fillText(`${claim.claim}: ${claim.verdict}`, 60, y, 960);
+    y += 42;
+  });
+  ctx.font = '20px sans-serif';
+  ctx.fillStyle = '#475569';
+  ctx.fillText(brandTextValue('draft_banner'), 60, 680, 960);
+  const blob = await new Promise((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Could not export result image.')), 'image/png'));
+  const file = new File([blob], 'brand-label-check-result.png', { type: 'image/png' });
+  if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+    await navigator.share({ files: [file], title: brandTextValue('brand_title') });
+  } else {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+}
+
 async function shareResult() {
+  if (!$('brandView').classList.contains('hidden') && brandReport) {
+    await shareBrandResult();
+    return;
+  }
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 720;
@@ -661,6 +1164,29 @@ function init() {
   setLanguage('en');
   $('langEn').addEventListener('click', () => setLanguage('en'));
   $('langHi').addEventListener('click', () => setLanguage('hi'));
+  document.querySelectorAll('[data-brand-step]').forEach((button) => {
+    button.addEventListener('click', () => showBrandStep(Number(button.dataset.brandStep)));
+  });
+  $('brandFiles').addEventListener('change', (event) => {
+    const incoming = Array.from(event.target.files || []);
+    if (incoming.length > 6) {
+      event.target.value = '';
+      brandFiles = [];
+      $('brandFileStatus').textContent = language === 'hi' ? 'अधिकतम 6 फोटो या PDF चुनें।' : 'Choose up to 6 photos or PDFs.';
+      $('brandExtractBtn').disabled = true;
+      return;
+    }
+    brandFiles = incoming.filter((file) => ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type));
+    $('brandFileStatus').textContent = brandFiles.length ? `${brandFiles.length} ${language === 'hi' ? 'फाइलें चुनी गईं' : 'files selected'}` : '';
+    $('brandExtractBtn').disabled = brandFiles.length === 0;
+  });
+  $('brandExtractBtn').disabled = true;
+  $('brandExtractBtn').addEventListener('click', extractBrandLabel);
+  $('brandSampleBtn').addEventListener('click', loadBrandSample);
+  $('brandBackInputsBtn').addEventListener('click', () => showBrandStep(1));
+  $('brandGenerateBtn').addEventListener('click', generateBrandReport);
+  $('brandEditReviewBtn').addEventListener('click', () => showBrandStep(3));
+  $('brandShareBtn').addEventListener('click', () => shareResult().catch((error) => window.alert(error.message)));
   $('cameraBtn').addEventListener('click', () => $('cameraInput').click());
   $('galleryBtn').addEventListener('click', () => $('galleryInput').click());
   $('cameraInput').addEventListener('change', (event) => {
@@ -708,6 +1234,7 @@ function init() {
     $('brandView').classList.remove('hidden');
     $('tabBrand').classList.add('active');
     $('tabConsumer').classList.remove('active');
+    showBrandStep(brandReport ? 4 : brandLabel ? 3 : 1);
   });
   $('shareImgBtn').addEventListener('click', () => shareResult().catch((error) => window.alert(error.message)));
   $('printBrandBtn').addEventListener('click', () => window.print());

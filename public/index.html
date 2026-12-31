@@ -153,10 +153,83 @@
         </div>
       </div>
       <div id="brandView" class="hidden">
-        <div id="brandReportArea"></div>
-        <div class="btn-row no-print">
-          <button type="button" id="printBrandBtn" class="btn btn-primary" data-i18n="btn_print_report">Print / Save PDF Report</button>
-          <button type="button" id="editValuesBtn2" class="btn btn-secondary" data-i18n="btn_edit_values">Edit Values</button>
+        <div class="brand-draft-banner" data-brand-i18n="draft_banner">Draft check - not an official FSSAI compliance determination</div>
+        <div class="brand-step-grid no-print" aria-label="Brand check steps">
+          <button type="button" class="brand-step active" data-brand-step="1" data-brand-i18n="step1_inputs">1. Inputs</button>
+          <button type="button" class="brand-step" data-brand-step="3" data-brand-i18n="step3_review">3. Review</button>
+          <button type="button" class="brand-step" data-brand-step="4" data-brand-i18n="step4_report">4. Report</button>
+        </div>
+
+        <section id="brandStep1" class="brand-step-panel">
+          <div class="card">
+            <h2 data-brand-i18n="brand_title">Brand Label Check</h2>
+            <p class="muted" data-brand-i18n="brand_intro">Add the label details, then review the extracted fields before checking the draft compliance report.</p>
+            <div class="grid-2">
+              <div class="field">
+                <label for="brandCategory" data-brand-i18n="category">Category</label>
+                <select id="brandCategory">
+                  <option value="generic">Generic</option>
+                  <option value="single_spice">Single spice</option>
+                  <option value="spice_mix">Spice mix</option>
+                  <option value="sprinkler_masala">Sprinkler masala</option>
+                  <option value="chilli_powder">Chilli powder</option>
+                  <option value="pepper">Pepper</option>
+                  <option value="salt">Salt</option>
+                  <option value="edible_oil">Edible oil</option>
+                  <option value="snack_bakery">Snack / bakery</option>
+                  <option value="beverage">Beverage</option>
+                  <option value="packaged_water">Packaged water</option>
+                  <option value="milk_powder">Milk powder</option>
+                  <option value="liquid_milk">Liquid milk</option>
+                  <option value="honey">Honey</option>
+                  <option value="pan_masala">Pan masala</option>
+                </select>
+              </div>
+              <div class="field"><label for="brandPackArea" data-brand-i18n="pack_area">Pack area (cm2, optional)</label><input id="brandPackArea" type="number" min="0" step="0.1" /></div>
+              <div class="field"><label for="brandPdpArea" data-brand-i18n="pdp_area">Principal display panel area (cm2, optional)</label><input id="brandPdpArea" type="number" min="0" step="0.1" /></div>
+              <div class="field"><label for="brandShelfLife" data-brand-i18n="shelf_life">Shelf life (days, optional)</label><input id="brandShelfLife" type="number" min="0" step="1" /></div>
+              <div class="field">
+                <label for="brandImported" data-brand-i18n="imported">Imported</label>
+                <select id="brandImported"><option value="false">No</option><option value="true">Yes</option></select>
+              </div>
+              <div class="field">
+                <label for="brandPhysicalForm" data-brand-i18n="physical_form">Physical form</label>
+                <select id="brandPhysicalForm"><option value="solid">Solid</option><option value="liquid">Liquid</option></select>
+              </section>
+            </div>
+            <div class="field" style="margin-top:12px;">
+              <label for="brandFiles" data-brand-i18n="label_files">Label photos or PDF (up to 6)</label>
+              <input id="brandFiles" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple />
+              <p id="brandFileStatus" class="muted small"></p>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="brandExtractBtn" class="btn btn-primary" data-brand-i18n="extract_brand">Read Label with AI</button>
+              <button type="button" id="brandSampleBtn" class="btn btn-secondary" data-brand-i18n="test_sample">Test with Sample Label</button>
+            </div>
+            <p class="brand-detail-note" data-brand-i18n="detailed_notes">Detailed notes are in English</p>
+          </div>
+        </section>
+
+        <section id="brandStep3" class="brand-step-panel hidden">
+          <div class="card">
+            <h2 data-brand-i18n="review_brand">Step 3 - Review Extracted Label</h2>
+            <div id="brandPanelsSeen" class="brand-panels"></div>
+            <p class="brand-yellow-note" data-brand-i18n="yellow_note">Yellow fields were empty or unreadable. Confirm or correct them before generating the report.</p>
+            <div id="brandReviewFields" class="grid-2"></div>
+            <div class="btn-row no-print">
+              <button type="button" id="brandBackInputsBtn" class="btn btn-secondary" data-brand-i18n="back_inputs">Back to Inputs</button>
+              <button type="button" id="brandGenerateBtn" class="btn btn-primary" data-brand-i18n="generate_report">Generate Step 4 Report</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="brandStep4" class="brand-step-panel hidden">
+          <div id="brandReportArea"></div>
+          <div class="btn-row no-print">
+            <button type="button" id="brandShareBtn" class="btn btn-primary" data-brand-i18n="share_brand">Share Result as Image</button>
+            <button type="button" id="printBrandBtn" class="btn btn-secondary" data-i18n="btn_print_report">Print / Save PDF Report</button>
+            <button type="button" id="brandEditReviewBtn" class="btn btn-secondary" data-brand-i18n="edit_review">Edit Review</button>
+          </div>
         </div>
       </div>
     </section>
@@ -171,6 +244,7 @@
 
   <script src="/shared/label-strings.js"></script>
   <script src="/shared/label-engine.js"></script>
+  <script src="/shared/compliance-engine.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
